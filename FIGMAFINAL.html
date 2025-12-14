@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SevenTea</title>
+
+<style>
+/* ================= BASE ================= */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fff7ed;
+}
+
+/* ================= LOADING SCREEN ================= */
+#loadingScreen{
+  position: fixed;
+  inset: 0;
+  background: #fff7ed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.milk-tea {
+  width: 90px;
+  height: 130px;
+  border: 4px solid #92400e;
+  border-radius: 0 0 18px 18px;
+  position: relative;
+  overflow: hidden;
+  background: #fde68a;
+  margin: auto;
+}
+
+.milk-fill {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 0%;
+  background: #d97706;
+  animation: fillTea 2.5s infinite;
+}
+
+.pearl {
+  width: 10px;
+  height: 10px;
+  background: #3f2a1d;
+  border-radius: 50%;
+  position: absolute;
+  bottom: -12px;
+  animation: pearlUp 2.5s infinite;
+}
+
+.pearl:nth-child(1){left:20px}
+.pearl:nth-child(2){left:45px;animation-delay:.3s}
+.pearl:nth-child(3){left:65px;animation-delay:.6s}
+
+.loading-title {
+  margin-top: 14px;
+  color: #92400e;
+}
+
+.loading-tagline {
+  font-size: 14px;
+  color: #b45309;
+  animation: fadeText 2.5s infinite;
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes fillTea {
+  0%{height:0%}
+  70%{height:100%}
+  100%{height:100%}
+}
+
+@keyframes pearlUp {
+  0%{transform:translateY(0);opacity:0}
+  40%{opacity:1}
+  100%{transform:translateY(-110px);opacity:0}
+}
+
+@keyframes fadeText {
+  0%{opacity:0}
+  50%{opacity:1}
+  100%{opacity:0}
+}
+
+/* ================= HEADER ================= */
+header {
+  background: #d97706;
+  color: white;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ================= CONTENT ================= */
+.container {
+  padding: 16px;
+  padding-bottom: 100px;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card img {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.btn {
+  background: #d97706;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.secondary {
+  background: #fde68a;
+  color: #92400e;
+}
+
+/* ================= CHAT ================= */
+.chat-box {
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  height: 260px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 6px;
+}
+
+/* ================= NAV ================= */
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid #ddd;
+  display: flex;
+}
+
+nav button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 4px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOADING ================= -->
+<div id="loadingScreen">
+  <div style="text-align:center">
+    <div class="milk-tea">
+      <div class="milk-fill"></div>
+      <div class="pearl"></div>
+      <div class="pearl"></div>
+      <div class="pearl"></div>
+    </div>
+    <h2 class="loading-title">SevenTea</h2>
+    <p class="loading-tagline">Brewing happiness, one cup at a time ☕</p>
+  </div>
+</div>
+
+<header>
+  <h2>Seven Tea</h2>
+  <span id="cartCount">Cart (0)</span>
+</header>
+
+<div class="container" id="menuView"></div>
+<div class="container" id="detailsView" style="display:none"></div>
+<div class="container" id="cartView" style="display:none"></div>
+<div class="container" id="confirmView" style="display:none"></div>
+<div class="container" id="ordersView" style="display:none"></div>
+<div class="container" id="messagesView" style="display:none"></div>
+<div class="container" id="profileView" style="display:none"></div>
+
+<nav>
+  <button onclick="showMenu()">🏠<br>Home</button>
+  <button onclick="showOrders()">📦<br>Orders</button>
+  <button onclick="showMessages()">💬<br>Messages</button>
+  <button onclick="showProfile()">
+    <img class="profile-icon" src="https://i.pinimg.com/736x/4a/9a/4c/4a9a4c8a56fa01c67f7c8f3c3cc0b90c.jpg">
+    Profile
+  </button>
+</nav>
+
+<script>
+/* ================= LOADING ================= */
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById("loadingScreen").style.display = "none";
+  }, 2500);
+};
+
+/* ================= DATA ================= */
+const drinks = [
+  {id:1,name:"Matcha Milk Tea",price:4.5,image:"https://i.pinimg.com/736x/c0/5b/e4/c05be4596e677d6eb1cfd9ca459ca4a3.jpg",desc:"Creamy matcha with fresh milk"},
+  {id:2,name:"Raspberry Tea",price:5.5,image:"https://i.pinimg.com/736x/24/ac/58/24ac5879e19d17b643a265b8088ef05d.jpg",desc:"Sweet and tangy raspberry blend"},
+  {id:3,name:"Taro Milk Tea",price:4.8,image:"https://i.pinimg.com/736x/9d/8c/c3/9d8cc38dccdad4906cd769502923d760.jpg",desc:"Classic taro flavor"},
+  {id:4,name:"Vanilla Milk Tea",price:4.8,image:"https://i.pinimg.com/736x/1b/37/77/1b37775d0bdbde3df9217721ab6c8ab0.jpg",desc:"Smooth vanilla milk tea"},
+  {id:5,name:"Strawberry Milk Tea",price:4.8,image:"https://i.pinimg.com/736x/71/71/3c/71713cabc108cf5c5f5c7c369bd84297.jpg",desc:"Fresh strawberry flavor"}
+];
+
+let cart = [];
+let orderHistory = [];
+const views = ["menuView","detailsView","cartView","confirmView","ordersView","messagesView","profileView"];
+const cartCount = document.getElementById("cartCount");
+
+function switchView(id){
+  views.forEach(v => document.getElementById(v).style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+/* ================= HOME ================= */
+function showMenu(){
+  switchView("menuView");
+  menuView.innerHTML="";
+  drinks.forEach(d=>{
+    menuView.innerHTML+=`
+      <div class="card">
+        <img src="${d.image}">
+        <div>
+          <h3>${d.name}</h3>
+          <p>$${d.price.toFixed(2)}</p>
+          <button class="btn secondary" onclick="showDetails(${d.id})">View Details</button>
+        </div>
+      </div>`;
+  });
+}
+
+/* ================= DETAILS ================= */
+function showDetails(id){
+  const d = drinks.find(x=>x.id===id);
+  switchView("detailsView");
+  detailsView.innerHTML=`
+    <img src="${d.image}" style="width:100%;border-radius:16px">
+    <h2>${d.name}</h2>
+    <p>${d.desc}</p>
+    <h3>$${d.price.toFixed(2)}</h3>
+    <button class="btn" onclick="addToCart(${id})">Add to Cart</button>
+    <button class="btn secondary" onclick="showMenu()">Back</button>`;
+}
+
+/* ================= CART ================= */
+function addToCart(id){
+  const i = cart.find(x=>x.id===id);
+  i ? i.qty++ : cart.push({...drinks.find(d=>d.id===id),qty:1});
+  updateCartCount();
+  showCart();
+}
+
+function showCart(){
+  switchView("cartView");
+  cartView.innerHTML="<h2>Your Cart</h2>";
+  if(!cart.length) return cartView.innerHTML+="<p>Cart is empty</p>";
+  let total=0;
+  cart.forEach(i=>{
+    total+=i.price*i.qty;
+    cartView.innerHTML+=`<p>${i.name} × ${i.qty}</p>`;
+  });
+  cartView.innerHTML+=`
+    <h3>Total: $${total.toFixed(2)}</h3>
+    <button class="btn" onclick="confirmOrder()">Checkout</button>`;
+}
+
+/* ================= CONFIRM ================= */
+function confirmOrder(){
+  orderHistory.push([...cart]);
+  cart=[];
+  updateCartCount();
+  switchView("confirmView");
+  confirmView.innerHTML=`
+    <h2>🎉 Order Confirmed!</h2>
+    <p>Your milk tea is being prepared.</p>
+    <button class="btn" onclick="showMenu()">Order Again</button>`;
+}
+
+/* ================= ORDERS ================= */
+function showOrders(){
+  switchView("ordersView");
+  if(!orderHistory.length){
+    ordersView.innerHTML="<h2>My Orders</h2><p>No orders yet</p>";
+    return;
+  }
+  ordersView.innerHTML="<h2>My Orders</h2>";
+  orderHistory.forEach((o,i)=>{
+    ordersView.innerHTML+=`
+      <div class="card">
+        <div>
+          <h3>Order #${i+1}</h3>
+          <p>Status: ${i===orderHistory.length-1?"Preparing 🧋":"Completed ✅"}</p>
+        </div>
+      </div>`;
+  });
+}
+
+/* ================= MESSAGES ================= */
+function showMessages(){
+  switchView("messagesView");
+  messagesView.innerHTML=`
+    <h2>Chat Support 💬</h2>
+    <div class="chat-box" id="chatBox">
+      <p><b>SevenTea:</b> Hi! How can we help you today? 😊</p>
+    </div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Type your message..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #ddd">
+      <button class="btn" onclick="sendMessage()">Send</button>
+    </div>`;
+}
+
+function sendMessage(){
+  const input=document.getElementById("chatInput");
+  const chat=document.getElementById("chatBox");
+  if(!input.value.trim())return;
+  chat.innerHTML+=`<p><b>You:</b> ${input.value}</p>`;
+  input.value="";
+  setTimeout(()=>{
+    chat.innerHTML+=`<p><b>SevenTea:</b> Thanks! We’ll respond shortly 😊</p>`;
+    chat.scrollTop=chat.scrollHeight;
+  },700);
+}
+
+/* ================= PROFILE ================= */
+function showProfile(){
+  switchView("profileView");
+  profileView.innerHTML=`
+    <img src="https://i.pinimg.com/736x/4a/9a/4c/4a9a4c8a56fa01c67f7c8f3c3cc0b90c.jpg"
+         style="width:90px;height:90px;border-radius:50%">
+    <h2>Guest User</h2>
+    <p>guest@seventea.com</p>
+    <button class="btn secondary">Log Out</button>`;
+}
+
+function updateCartCount(){
+  cartCount.textContent=`Cart (${cart.reduce((s,i)=>s+i.qty,0)})`;
+}
+
+showMenu();
+</script>
+
+</body>
+</html>
